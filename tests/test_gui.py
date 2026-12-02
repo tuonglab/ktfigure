@@ -78,12 +78,17 @@ def test_text_bounds_match_rendered_text():
 
         bbox = app._cv.bbox(text.item_id)
         assert bbox is not None
-        assert app._to_canvas(text.x1, text.y1) == bbox[:2]
-        assert app._to_canvas(text.x2, text.y2) == bbox[2:]
+        assert app._to_canvas(text.x1, text.y1) == pytest.approx(bbox[:2], abs=1)
+        assert app._to_canvas(text.x2, text.y2) == pytest.approx(bbox[2:], abs=1)
         assert text.x2 - text.x1 < 100
         assert text.y2 - text.y1 < 30
         assert app._text_at(100, 100) is None
         assert app._text_at(text.center_x, text.center_y) is text
+
+        original_bounds = (text.x1, text.y1, text.x2, text.y2)
+        for _ in range(5):
+            app._draw_text(text)
+        assert (text.x1, text.y1, text.x2, text.y2) == pytest.approx(original_bounds)
     finally:
         root.destroy()
 
