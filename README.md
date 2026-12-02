@@ -79,7 +79,8 @@ pip install .
 ## Quick Start
 
 For a step-by-step guide with screenshots and styling examples, see the
-[ktfigure tutorial](https://tuonglab.github.io/ktfigure/).
+[ktfigure tutorial](https://tuonglab.github.io/ktfigure/) and its
+[guide to every plot type](https://tuonglab.github.io/ktfigure/getting-started.html#plot-types).
 
 ### 1. Launch the application
 
@@ -107,6 +108,7 @@ python -m ktfigure
 5. Click **Apply** to render the plot on the canvas.
 
 > **Data format:** ktfigure accepts tabular data in **CSV** or **TSV** files. Put variables in columns and observations in rows. Excel, JSON and database connections are not supported.
+> For heatmaps, select X and Y grouping columns and a separate numeric **Heatmap value** column. Cells show the mean value for each group pair.
 
 For scatterplots with more than 20,000 rows, the configuration thumbnail
 samples 20,000 rows; the plot on the artboard and exports use all data.

@@ -35,6 +35,12 @@ def test_worker_samples_scatter_only():
     assert len(df) == 20001
 
 
+def test_heatmap_value_reaches_thumbnail_renderer():
+    req = request(pd.DataFrame({"x": ["A", "B"], "y": ["C", "C"], "value": [1., 2.]}), "heatmap")
+    req["col_value"] = "value"
+    assert render_thumbnail(req).startswith(b"\x89PNG\r\n\x1a\n")
+
+
 def test_fast_render_and_error_are_returned():
     job = PreviewJob(request())
     assert job.done.wait(5)

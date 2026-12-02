@@ -181,6 +181,7 @@ def render_thumbnail(request):
     block.col_y = request["col_y"]
     block.col_hue = request["col_hue"]
     block.col_size = request["col_size"]
+    block.col_value = request.get("col_value")
     fig = Figure(figsize=(width / dpi, height / dpi), dpi=dpi)
     try:
         ax = fig.add_subplot(111)

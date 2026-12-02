@@ -52,6 +52,7 @@
         <a href="#first-plot">Make a scatter plot</a>
         <a href="#styling">Make it your own</a>
         <a href="#more-examples">Try a box plot</a>
+        <a href="#plot-types">Every plot type</a>
         <a href="#layout-export">Arrange &amp; export</a>
         <a class="contents-highlight" href="#showcase-handoff">Publication figure showcases <span aria-hidden="true">↓</span></a>
       </aside>
@@ -116,8 +117,36 @@
           <p>Other starting points: choose <strong>strip</strong> with the same X and Y to show individual observations, or <strong>histogram</strong> with X set to <code>sales</code> to see its overall distribution. Choose a plot that matches the question and sample size.</p>
         </section>
 
+        <section id="plot-types" data-reveal>
+          <p class="eyebrow">05 / Plot guide</p>
+          <h2>Try every plot type.</h2>
+          <p>Use <a href="https://raw.githubusercontent.com/tuonglab/ktfigure/master/example_data.csv" download>example_data.csv</a> for every example below. Draw a new plot and load the file, or double-click an existing plot to edit it. In <strong>2 · Plot type</strong>, select the type and columns shown, check the preview, and click <strong>Apply</strong>. Unless specified, set Hue, Size, and Heatmap value to <strong>(none)</strong>; for plots marked “—”, Y is not used.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Plot type</th><th scope="col">X / Y mapping</th><th scope="col">What to look for</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">scatter</th><td><code>temperature</code> / <code>sales</code></td><td>Individual observations and their relationship. Try Hue = <code>season</code>.</td></tr>
+                <tr><th scope="row">line</th><td><code>temperature</code> / <code>sales</code></td><td>Points connected in X order; repeated X values are summarized by their mean, with an uncertainty band when available. For time courses use an ordered numeric time column.</td></tr>
+                <tr><th scope="row">bar</th><td><code>season</code> / <code>sales</code></td><td>Mean sales per season, with uncertainty intervals when available. Try Hue = <code>region</code> to compare groups.</td></tr>
+                <tr><th scope="row">barh</th><td><code>season</code> / <code>sales</code></td><td>The same mean comparison with horizontal bars: category appears vertically and value horizontally.</td></tr>
+                <tr><th scope="row">box</th><td><code>season</code> / <code>sales</code></td><td>Median, quartiles, whiskers and possible outliers for each season.</td></tr>
+                <tr><th scope="row">violin</th><td><code>season</code> / <code>sales</code></td><td>A smoothed distribution per season. With only four observations per season, its shape is uncertain.</td></tr>
+                <tr><th scope="row">strip</th><td><code>season</code> / <code>sales</code></td><td>Each observation, jittered to help reveal overlap.</td></tr>
+                <tr><th scope="row">swarm</th><td><code>season</code> / <code>sales</code></td><td>Individual observations arranged to avoid overlap; large datasets can be slow.</td></tr>
+                <tr><th scope="row">histogram</th><td><code>sales</code> / —</td><td>Counts of observations in sales bins. Try Hue = <code>season</code> to compare groups.</td></tr>
+                <tr><th scope="row">kde</th><td><code>sales</code> / —</td><td>A smoothed density estimate, not counts. It needs varying numeric observations; interpret small samples cautiously.</td></tr>
+                <tr><th scope="row">heatmap</th><td><code>season</code> / <code>region</code></td><td>Also set <strong>Heatmap value</strong> = <code>sales</code>. Each coloured cell shows mean sales for that season and region; missing combinations are blank.</td></tr>
+                <tr><th scope="row">count</th><td><code>season</code> / —</td><td>Counts rows in each season, rather than averaging sales. There are four rows per season in this file.</td></tr>
+                <tr><th scope="row">regression</th><td><code>temperature</code> / <code>sales</code></td><td>Observations and a fitted linear regression with an uncertainty band. Hue and Size are not used; the line does not establish causation.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><strong>Heatmap data:</strong> Use one row per observation, with separate columns for the horizontal group, vertical group, and numeric value. If several rows share a group pair, their values are averaged. Choose the value in the dialog or in the selected plot's <strong>Data &amp; Plot → Heatmap value</strong> control. Change the colour scale under <strong>Theme &amp; Palette</strong>.</div>
+          <p>If the preview shows an error, check that the mapped columns exist and contain the required numeric or categorical data. A preview timeout does not prevent Apply; inspect the full plot and export for errors or clipped labels.</p>
+        </section>
+
         <section id="layout-export" data-reveal>
-          <p class="eyebrow">05 / Finish</p>
+          <p class="eyebrow">06 / Finish</p>
           <h2>Arrange, inspect, export.</h2>
           <p>For a multi-panel figure, draw separate plots on the artboard. In Select mode, Shift-click objects to select several, then use the <strong>Align</strong> and <strong>Distribute</strong> toolbar buttons. Leave space around labels and legends, and use the same font and visual hierarchy across panels.</p>
           <svg class="step-visual" viewBox="0 0 240 120" role="img" aria-label="Three panels aligned at the top and bottom with even gaps."><use href="images/step-illustrations.svg#align"></use></svg>
