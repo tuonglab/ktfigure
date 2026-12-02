@@ -149,6 +149,7 @@ class TestPlotRendererAllTypes:
 
     def test_heatmap(self, heatmap_df):
         b = make_block(heatmap_df, "heatmap", "col", "row")
+        b.col_value = "value"
         assert_figure(PlotRenderer.render(b))
 
     def test_unsupported_type(self, df):
@@ -266,10 +267,68 @@ class TestPlotRendererErrorHandling:
         b.plot_type = "scatter"
         b.col_x = "x"
         b.col_y = "y"
-        # Rendering with None df should show error text, not crash
         fig = PlotRenderer.render(b)
         assert_figure(fig)
-        # The axes text should contain "Render error"
-        ax = fig.axes[0]
-        texts = [t.get_text() for t in ax.texts]
-        assert any("Render error" in t or "error" in t.lower() for t in texts)
+        assert any("Render error" in t.get_text() for t in fig.axes[0].texts)
+
+
+@pytest.mark.parametrize("plot_type,x,y", [
+    ("scatter", "temperature", "sales"),
+    ("line", "temperature", "sales"),
+    ("bar", "season", "sales"),
+    ("barh", "season", "sales"),
+    ("box", "season", "sales"),
+    ("violin", "season", "sales"),
+    ("strip", "season", "sales"),
+    ("swarm", "season", "sales"),
+    ("histogram", "sales", None),
+    ("kde", "sales", None),
+    ("heatmap", "season", "region"),
+    ("count", "season", None),
+    ("regression", "temperature", "sales"),
+])
+def test_tutorial_plot_types_render_data(plot_type, x, y):
+    from pathlib import Path
+
+    df = pd.read_csv(Path(__file__).resolve().parents[1] / "example_data.csv")
+    block = make_block(df, plot_type, x, y)
+    if plot_type == "heatmap":
+        block.col_value = "sales"
+    fig = PlotRenderer.render(block)
+    ax = fig.axes[0]
+    fig.canvas.draw()
+    assert not any("Render error" in text.get_text() for text in ax.texts)
+    assert ax.collections or ax.patches or ax.lines
+
+
+def test_heatmap_uses_selected_values_and_averages_repeated_cells():
+    df = pd.DataFrame({
+        "row": ["A", "A", "A", "B"],
+        "col": ["X", "X", "Y", "X"],
+        "value": [2., 4., 7., 8.],
+        "other": [100., 200., 300., 400.],
+        "label": ["a", "b", "c", "d"],
+    })
+    block = make_block(df, "heatmap", "col", "row")
+    block.col_value = "value"
+    fig = PlotRenderer.render(block)
+    values = np.ma.asarray(fig.axes[0].collections[0].get_array()).reshape(2, 2)
+    assert values[0, 0] == 3
+    assert values[0, 1] == 7
+    assert values[1, 0] == 8
+    assert np.ma.is_masked(values[1, 1])
+    assert len(fig.axes) == 2
+
+
+def test_count_uses_number_of_rows():
+    df = pd.DataFrame({"category": ["A", "A", "B"]})
+    fig = PlotRenderer.render(make_block(df, "count", "category"))
+    assert [patch.get_height() for patch in fig.axes[0].patches] == [2, 1]
+
+
+@pytest.mark.parametrize("value", [None, "row", "missing"])
+def test_heatmap_invalid_value_shows_error(heatmap_df, value):
+    block = make_block(heatmap_df, "heatmap", "col", "row")
+    block.col_value = value
+    fig = PlotRenderer.render(block)
+    assert any("heatmap value" in t.get_text().lower() for t in fig.axes[0].texts)

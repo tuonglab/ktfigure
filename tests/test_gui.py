@@ -133,6 +133,33 @@ def test_thumbnail_sampling_is_cleared_for_other_plot_types():
         root.destroy()
 
 
+def test_heatmap_mapping_is_applied_and_editable():
+    root = tk.Tk()
+    root.withdraw()
+    block = make_sample_block(pd.DataFrame({
+        "x": ["A", "B"], "y": ["C", "C"], "value": [1., 2.],
+    }))
+    dialog = PlotConfigDialog(root, block)
+    try:
+        dialog._plot_type.set("heatmap")
+        with patch("ktfigure.messagebox.showwarning") as warning:
+            dialog._apply()
+        warning.assert_called_once()
+        with patch("ktfigure.PreviewJob") as job:
+            dialog._col_value.set("value")
+            dialog._update_preview()
+            assert job.call_args.args[0]["col_value"] == "value"
+        dialog._apply()
+        assert block.col_value == "value"
+        panel = AestheticsPanel(root, lambda _: None)
+        panel.load_block(block)
+        assert panel._col_value_var.get() == "value"
+        panel._col_value_var.set("(none)")
+        assert block.col_value is None
+    finally:
+        root.destroy()
+
+
 def test_large_csv_load_shows_sampled_thumbnail(tmp_path):
     root = tk.Tk()
     root.withdraw()

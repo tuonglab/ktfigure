@@ -623,6 +623,7 @@ class PlotBlock:
         self.col_y = None
         self.col_hue = None
         self.col_size = None
+        self.col_value = None
         self.aesthetics = default_aesthetics()
 
         # tkinter canvas item IDs
@@ -796,6 +797,7 @@ class PlotConfigDialog(tk.Toplevel):
         self._col_y = tk.StringVar(value=block.col_y or "")
         self._col_hue = tk.StringVar(value=block.col_hue or "(none)")
         self._col_size = tk.StringVar(value=block.col_size or "(none)")
+        self._col_value = tk.StringVar(value=block.col_value or "(none)")
         self._filename = tk.StringVar(value="No file loaded")
 
         self._preview_photo = None  # keep PhotoImage alive for preview
@@ -926,14 +928,21 @@ class PlotConfigDialog(tk.Toplevel):
         lrow(4, "Size column\n(scatter only):", self._cb_size)
         self._cb_size.bind("<<ComboboxSelected>>", self._update_preview)
 
+        self._cb_value = ttk.Combobox(
+            left, textvariable=self._col_value, values=["(none)"],
+            state="readonly", width=22,
+        )
+        lrow(5, "Heatmap value:", self._cb_value)
+        self._cb_value.bind("<<ComboboxSelected>>", self._update_preview)
+
         ttk.Separator(left, orient="horizontal").grid(
-            row=5, column=0, columnspan=2, sticky="ew", pady=8
+            row=6, column=0, columnspan=2, sticky="ew", pady=8
         )
 
         self._type_hint = ttk.Label(
             left, text="", foreground="#556", wraplength=260, justify="left"
         )
-        self._type_hint.grid(row=6, column=0, columnspan=2, sticky="w")
+        self._type_hint.grid(row=7, column=0, columnspan=2, sticky="w")
         self._update_hint()
 
         if self._df is not None:
@@ -980,6 +989,9 @@ class PlotConfigDialog(tk.Toplevel):
         self._cb_y["values"] = cols
         self._cb_hue["values"] = ncols
         self._cb_size["values"] = ncols
+        self._cb_value["values"] = ncols
+        if self._col_value.get() not in ncols:
+            self._col_value.set("(none)")
         if not self._col_x.get() or self._col_x.get() not in cols:
             self._col_x.set(cols[0] if cols else "")
         if not self._col_y.get() or self._col_y.get() not in cols:
@@ -996,7 +1008,7 @@ class PlotConfigDialog(tk.Toplevel):
         "swarm": "Like strip but avoids overlapping.  Slow on large data.",
         "histogram": "Only needs X (numeric).  Counts occurrences in bins.",
         "kde": "Smooth density curve.  Only needs X.",
-        "heatmap": "Needs X (column) and Y (row) to pivot and colour by mean value.",
+        "heatmap": "Select X (column), Y (row), and a numeric heatmap value. Repeated cells show the mean.",
         "count": "Counts rows per category in X.  No Y needed.",
         "regression": "Needs numeric X and Y.  Draws a linear regression line.",
     }
@@ -1032,6 +1044,7 @@ class PlotConfigDialog(tk.Toplevel):
         col_y = self._col_y.get()
         col_hue = self._col_hue.get()
         col_size = self._col_size.get()
+        col_value = self._col_value.get()
         request = {
             "width": self._PREVIEW_W,
             "height": self._PREVIEW_H,
@@ -1042,6 +1055,7 @@ class PlotConfigDialog(tk.Toplevel):
             "col_y": col_y if col_y not in ("", "(none)") else None,
             "col_hue": col_hue if col_hue not in ("", "(none)") else None,
             "col_size": col_size if col_size not in ("", "(none)") else None,
+            "col_value": col_value if col_value not in ("", "(none)") else None,
         }
         self._preview_photo = None
         self._preview_lbl.configure(image="", text="Rendering preview…", bg="#cccccc")
@@ -1140,6 +1154,11 @@ class PlotConfigDialog(tk.Toplevel):
                 "Missing column", "Please select an X axis column.", parent=self
             )
             return
+        if self._plot_type.get() == "heatmap" and self._col_value.get() in ("", "(none)"):
+            messagebox.showwarning(
+                "Missing column", "Please select a numeric heatmap value column.", parent=self
+            )
+            return
 
         self.block.df = self._df
         self.block.plot_type = self._plot_type.get()
@@ -1152,6 +1171,9 @@ class PlotConfigDialog(tk.Toplevel):
         )
         self.block.col_size = (
             self._col_size.get() if self._col_size.get() != "(none)" else None
+        )
+        self.block.col_value = (
+            self._col_value.get() if self._col_value.get() not in ("", "(none)") else None
         )
         self.result = True
         self.destroy()
@@ -1173,9 +1195,11 @@ class AestheticsPanel(ttk.Frame):
         self._col_x_var = tk.StringVar()
         self._col_y_var = tk.StringVar()
         self._col_hue_var = tk.StringVar()
+        self._col_value_var = tk.StringVar()
         self._cb_col_x = None
         self._cb_col_y = None
         self._cb_col_hue = None
+        self._cb_col_value = None
         # size controls for plot blocks
         self._size_unit_var = tk.StringVar(value="px")
         self._size_w_var = tk.StringVar(value="")
@@ -1289,6 +1313,12 @@ class AestheticsPanel(ttk.Frame):
             "Hue",
             lambda p: ttk.Combobox(
                 p, textvariable=self._col_hue_var, values=["(none)"], state="disabled"
+            ),
+        )
+        self._cb_col_value = row(
+            "Heatmap value",
+            lambda p: ttk.Combobox(
+                p, textvariable=self._col_value_var, values=["(none)"], state="disabled"
             ),
         )
 
@@ -1522,6 +1552,7 @@ class AestheticsPanel(ttk.Frame):
         self._col_x_var.trace_add("write", on_change)
         self._col_y_var.trace_add("write", on_change)
         self._col_hue_var.trace_add("write", on_hue_change)
+        self._col_value_var.trace_add("write", on_change)
         self._size_unit_var.trace_add("write", self._update_size_display)
 
     # ---- public ---------------------------------------------------------
@@ -1888,13 +1919,16 @@ class AestheticsPanel(ttk.Frame):
                 self._cb_col_x.configure(state="readonly", values=cols)
                 self._cb_col_y.configure(state="readonly", values=cols)
                 self._cb_col_hue.configure(state="readonly", values=ncols)
+                self._cb_col_value.configure(state="readonly", values=ncols)
                 self._col_x_var.set(block.col_x or (cols[0] if cols else ""))
                 self._col_y_var.set(block.col_y or (cols[1] if len(cols) > 1 else ""))
                 self._col_hue_var.set(block.col_hue or "(none)")
+                self._col_value_var.set(block.col_value or "(none)")
             else:
                 self._cb_col_x.configure(state="disabled", values=[])
                 self._cb_col_y.configure(state="disabled", values=[])
                 self._cb_col_hue.configure(state="disabled", values=["(none)"])
+                self._cb_col_value.configure(state="disabled", values=["(none)"])
 
             # seed hue colour map from block's stored palette
             self._hue_color_map = dict(a.get("hue_palette", {}))
@@ -2190,6 +2224,8 @@ class AestheticsPanel(ttk.Frame):
             setattr(self._block, attr, v if v not in ("", "(none)") else None)
         v = self._col_hue_var.get()
         self._block.col_hue = v if v != "(none)" else None
+        v = self._col_value_var.get()
+        self._block.col_value = v if v not in ("", "(none)") else None
 
         self._on_update(self._block)
 
@@ -2212,7 +2248,7 @@ class PlotRenderer:
 
         pt = block.plot_type
         x, y = block.col_x, block.col_y
-        hue = block.col_hue
+        hue = block.col_hue if pt not in {"heatmap", "regression"} else None
         size = block.col_size
 
         # Build palette: custom hue mapping > named palette > None (when color override)
@@ -2329,7 +2365,7 @@ class PlotRenderer:
                     ax=ax,
                 )
             elif pt == "count":
-                sns.countplot(data=df, x=x, hue=hue, palette=palette, color=color, **kw)
+                sns.countplot(x=x, hue=hue, palette=palette, color=color, **kw)
             elif pt == "regression":
                 sns.regplot(
                     data=df,
@@ -2344,11 +2380,23 @@ class PlotRenderer:
                     },
                 )
             elif pt == "heatmap":
-                pivot = df.pivot_table(index=y, columns=x, aggfunc="mean")
+                value = block.col_value
+                if not value:
+                    raise ValueError("Select a numeric heatmap value column.")
+                if value not in df.columns or not pd.api.types.is_numeric_dtype(df[value]):
+                    raise ValueError("Heatmap value must be a numeric column.")
+                if value in (x, y):
+                    raise ValueError("Heatmap value must differ from X and Y.")
+                pivot = df.pivot_table(index=y, columns=x, values=value, aggfunc="mean")
+                if pivot.empty:
+                    raise ValueError("Heatmap has no values to display.")
+                cmap = sns.color_palette(a["palette"], as_cmap=True)
+                if not isinstance(cmap, mcolors.Colormap):
+                    cmap = mcolors.ListedColormap(cmap)
                 sns.heatmap(
                     pivot,
                     ax=ax,
-                    cmap=palette if isinstance(palette, str) else "viridis",
+                    cmap=cmap,
                 )
             else:
                 ax.text(
