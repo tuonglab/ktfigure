@@ -3912,6 +3912,15 @@ class KTFigure:
             tags=(f"text{text_obj.tid}", "text"),
         )
 
+        bbox = self._cv.bbox(text_obj.item_id)
+        if bbox is not None:
+            z = self._zoom
+            half_width = (bbox[2] - bbox[0]) / (2 * z)
+            half_height = (bbox[3] - bbox[1]) / (2 * z)
+            center_x, center_y = text_obj.center_x, text_obj.center_y
+            text_obj.x1, text_obj.x2 = center_x - half_width, center_x + half_width
+            text_obj.y1, text_obj.y2 = center_y - half_height, center_y + half_height
+
         # If this text object is currently selected, refresh its selection handles
         # so they stay in sync with the new canvas item and remain functional.
         if text_obj is self._selected_text or (

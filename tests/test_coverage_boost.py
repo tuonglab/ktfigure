@@ -334,7 +334,7 @@ class TestMouseDownClickText:
 
     def test_click_on_text_selects_it(self):
         self.app._mode_select()
-        ev = board_event(self.app, 225, 215)
+        ev = board_event(self.app, self.text.center_x, self.text.center_y)
         self.app._mouse_down(ev)
         pump(self.root)
         assert (self.app._selected_text == self.text or
