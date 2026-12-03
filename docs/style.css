@@ -147,6 +147,10 @@ tbody th { min-width: 130px; }
 .concept-comparison figure { margin: 14px 0; }
 .concept-comparison figure img { width: 100%; box-shadow: none; }
 .concept-comparison figcaption { line-height: 1.45; }
+.plot-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 28px 0; }
+.plot-guide figure { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 6px; }
+.plot-guide figure img { width: 100%; box-shadow: none; }
+.plot-guide figcaption strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 1rem; }
 .community-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .community-card { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .community-card-content { padding: 20px; overflow-wrap: anywhere; }
@@ -182,6 +186,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 5%; color: var(--muted
   .tips { grid-template-columns: 1fr; }
   .figure-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison { grid-template-columns: 1fr; }
+  .plot-guide { grid-template-columns: 1fr; }
   .home-grid { grid-template-columns: 1fr; }
   .showcase-card { grid-template-columns: 1fr; gap: 12px; }
   .community-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
