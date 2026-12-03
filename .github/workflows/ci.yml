@@ -61,6 +61,9 @@ jobs:
       - name: Test community gallery loading
         run: node --test tests/test_community_cache.mjs
 
+      - name: Test documentation motion
+        run: node --test tests/test_docs_motion.mjs
+
       - name: Run tests with coverage (Linux with virtual display)
         if: runner.os == 'Linux'
         run: |

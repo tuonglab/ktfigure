@@ -10,7 +10,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "Intersect
         }
       }
     },
-    { threshold: 0.12, rootMargin: "0px 0px -5% 0px" },
+    { threshold: 0, rootMargin: "0px 0px -5% 0px" },
   );
 
   document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
